@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpamGuard AI - Email & SMS Spam Detection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <header class="header">
+            <div class="brand">SpamGuard AI</div>
+            <h1>Detect Spam. Stay Safe.</h1>
+            <p class="subtitle">
+                An intelligent text classification tool that analyzes incoming emails and SMS messages 
+                to protect you against phishing scams and unwanted spam.
+            </p>
+        </header>
+
+        <!-- Feature 1 & 2: Real Model Performance & Dataset Statistics Cards -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-label">Model Accuracy</span>
+                <span class="stat-value highlight">{{ stats.accuracy }}%</span>
+                <span class="stat-sub">Evaluated on test set</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Total Dataset</span>
+                <span class="stat-value">{{ stats.total_messages }}</span>
+                <span class="stat-sub">SMS records analyzed</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Normal Messages</span>
+                <span class="stat-value text-green">{{ stats.total_ham }}</span>
+                <span class="stat-sub">Legitimate (Ham)</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Spam Messages</span>
+                <span class="stat-value text-red">{{ stats.total_spam }}</span>
+                <span class="stat-sub">Junk / Phishing</span>
+            </div>
+        </section>
+
+        <!-- Main Form Section -->
+        <main class="main-card">
+            <!-- Feature 4: Sample Message Testing Buttons -->
+            <div class="samples-wrapper">
+                <span class="samples-title">Try Quick Sample Messages:</span>
+                <div class="sample-buttons">
+                    <button type="button" class="btn-sample" onclick="fillSample('WINNER!! You have been selected to receive a £1,000 cash prize reward! Call 09061701461 to claim your code.')">
+                        🎁 Sample 1 (Spam Prize)
+                    </button>
+                    <button type="button" class="btn-sample" onclick="fillSample('URGENT! Your banking access is suspended. Verify your passcode immediately at http://secure-verify.com or text STOP.')">
+                        ⚠️ Sample 2 (Phishing Alert)
+                    </button>
+                    <button type="button" class="btn-sample" onclick="fillSample('Hey Alex, are we still meeting for lunch at the campus cafeteria around 1 PM today?')">
+                        💬 Sample 3 (Normal / Ham)
+                    </button>
+                </div>
+            </div>
+
+            <form method="POST" action="/">
+                <label for="message" class="form-label">Enter Email or SMS Message:</label>
+                <textarea 
+                    name="message" 
+                    id="message" 
+                    rows="6" 
+                    placeholder="Paste or type the email or SMS text here...">{{ original_message if original_message else '' }}</textarea>
+
+                <div class="button-group">
+                    <button type="submit" class="btn btn-detect">Detect Spam</button>
+                    <button type="button" class="btn btn-clear" onclick="clearMessage()">Clear</button>
+                </div>
+            </form>
+
+            <!-- Error Notification -->
+            {% if error %}
+            <div class="result-card error-card">
+                <p>{{ error }}</p>
+            </div>
+            {% endif %}
+
+            <!-- Dynamic Prediction Result Cards -->
+            {% if prediction %}
+                {% if prediction == 'SPAM' %}
+                <div class="result-card spam-card">
+                    <div class="result-badge">Warning</div>
+                    <h2>Prediction: SPAM</h2>
+                    <p>This message contains patterns typical of fraudulent, phishing, or promotional spam.</p>
+                </div>
+                {% elif prediction == 'NOT SPAM' %}
+                <div class="result-card not-spam-card">
+                    <div class="result-badge">Safe</div>
+                    <h2>Prediction: NOT SPAM</h2>
+                    <p>This message looks clean, legitimate, and safe (Ham).</p>
+                </div>
+                {% endif %}
+            {% endif %}
+        </main>
+
+        <!-- Feature 3: Actual Confusion Matrix Section -->
+        <section class="section-card">
+            <h3>Confusion Matrix (Testing Results)</h3>
+            <p class="section-desc">
+                Calculated on the 20% unseen test dataset to evaluate classification accuracy:
+            </p>
+            <div class="matrix-grid">
+                <div class="matrix-cell">
+                    <span class="matrix-number text-green">{{ stats.cm.tn }}</span>
+                    <span class="matrix-type">True Negatives (TN)</span>
+                    <span class="matrix-hint">Ham correctly identified as Ham</span>
+                </div>
+                <div class="matrix-cell">
+                    <span class="matrix-number text-red">{{ stats.cm.fp }}</span>
+                    <span class="matrix-type">False Positives (FP)</span>
+                    <span class="matrix-hint">Ham mistakenly flagged as Spam</span>
+                </div>
+                <div class="matrix-cell">
+                    <span class="matrix-number text-red">{{ stats.cm.fn }}</span>
+                    <span class="matrix-type">False Negatives (FN)</span>
+                    <span class="matrix-hint">Spam mistakenly passed as Ham</span>
+                </div>
+                <div class="matrix-cell">
+                    <span class="matrix-number text-green">{{ stats.cm.tp }}</span>
+                    <span class="matrix-type">True Positives (TP)</span>
+                    <span class="matrix-hint">Spam correctly blocked as Spam</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Feature 5: How It Works Section -->
+        <section class="section-card">
+            <h3>How It Works</h3>
+            <p class="section-desc">Understanding the end-to-end Machine Learning pipeline behind SpamGuard AI:</p>
+            <div class="steps-container">
+                <div class="step-item">
+                    <div class="step-num">1</div>
+                    <div class="step-content">
+                        <h4>Dataset Collection</h4>
+                        <p>We load the SMS Spam Collection dataset consisting of <strong>5,572 real messages</strong> labeled as either normal (Ham) or Spam.</p>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">2</div>
+                    <div class="step-content">
+                        <h4>CountVectorizer (Tokenization)</h4>
+                        <p>Text cannot be calculated directly by computers. <code>CountVectorizer</code> breaks messages into words and turns them into a numerical frequency matrix (Bag-of-Words).</p>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">3</div>
+                    <div class="step-content">
+                        <h4>Multinomial Naive Bayes</h4>
+                        <p>Using Bayes' Theorem, the algorithm calculates the statistical probability that specific word combinations indicate a spam message versus legitimate communication.</p>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">4</div>
+                    <div class="step-content">
+                        <h4>Final Real-Time Prediction</h4>
+                        <p>Your incoming message is converted with the pre-learned vocabulary and immediately classified as <strong>SPAM (1)</strong> or <strong>NOT SPAM (0)</strong>.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2026 SpamGuard AI &bull; AI Fundamentals Project</p>
+        </footer>
+    </div>
+
+    <!-- Simple, framework-free helper scripts -->
+    <script>
+        function hideResultCards() {
+            var cards = document.querySelectorAll('.result-card');
+            cards.forEach(function(card) {
+                card.style.display = 'none';
+            });
+        }
+
+        function fillSample(sampleText) {
+            hideResultCards();
+            document.getElementById('message').value = sampleText;
+            document.getElementById('message').focus();
+        }
+
+        function clearMessage() {
+            document.getElementById('message').value = '';
+            hideResultCards();
+            document.getElementById('message').focus();
+        }
+
+        // Automatically hide any warning or result card whenever the text box becomes empty
+        document.getElementById('message').addEventListener('input', function() {
+            if (this.value.trim() === '') {
+                hideResultCards();
+            }
+        });
+    </script>
+</body>
+</html>
