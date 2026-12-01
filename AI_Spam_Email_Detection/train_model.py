@@ -1,3 +1,4 @@
+import os
 import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.feature_extraction.text import CountVectorizer
@@ -9,8 +10,9 @@ def train_model():
     Trains the Spam Detection model and returns the model, vectorizer,
     and a statistics dictionary containing real metrics from the dataset and testing set.
     """
-    # 1. Load the dataset using Pandas
-    file_path = "dataset/spam.csv"
+    # 1. Load the dataset using Pandas (resolve path relative to this file for serverless compatibility)
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    file_path = os.path.join(base_dir, "dataset", "spam.csv")
     df = pd.read_csv(file_path, encoding="latin-1")
 
     # 2. Identify the message and label columns correctly

@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+dataset/sms+spam+collection.zip
+dataset/SMSSpamCollection
+dataset/readme
+inspect_data.py

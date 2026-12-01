@@ -1,8 +1,20 @@
+import os
+import sys
+
+# Ensure this directory is on sys.path and resolve templates/static relative to app.py
+base_dir = os.path.dirname(os.path.abspath(__file__))
+if base_dir not in sys.path:
+    sys.path.insert(0, base_dir)
+
 from flask import Flask, render_template, request
 from train_model import train_model
 
 # 1. Initialize the Flask application
-app = Flask(__name__)
+app = Flask(
+    __name__,
+    template_folder=os.path.join(base_dir, "templates"),
+    static_folder=os.path.join(base_dir, "static"),
+)
 
 # 2. Train the model once when the Flask server starts
 print("Training the model once at startup... Please wait.")
